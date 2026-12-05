@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+.dart_tool/
+android_app/android/.gradle/
+android_app/android/local.properties
+*.apk
+*.zip
+.env
+!.env.example
