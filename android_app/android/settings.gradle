@@ -29,6 +29,7 @@ pluginManagement {
 
     repositories {
         google()
+        maven { url "https://storage.googleapis.com/download.flutter.io" }
         maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
         gradlePluginPortal()
@@ -60,13 +61,18 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
+        maven { url "https://storage.googleapis.com/download.flutter.io" }
         maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
         if (sdkDir != "") {
-            maven { url "$sdkDir/bin/cache/artifacts/engine/android-arm64" }
-            maven { url "$sdkDir/bin/cache/artifacts/engine/android-arm" }
-            maven { url "$sdkDir/bin/cache/artifacts/engine/android-x64" }
-            maven { url "$sdkDir/bin/cache/artifacts/engine/android-x86" }
+            for (arch in ["android-arm64", "android-arm", "android-x64", "android-x86"]) {
+                for (mode in ["debug", "profile", "release"]) {
+                    def repoDir = new File("$sdkDir/bin/cache/artifacts/engine/$arch-$mode")
+                    if (repoDir.exists()) {
+                        maven { url repoDir.toURI().toString() }
+                    }
+                }
+            }
         }
     }
 }
