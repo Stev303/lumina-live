@@ -1,10 +1,28 @@
 pluginManagement {
     def flutterSdkPath = {
         def properties = new Properties()
-        file("local.properties").withInputStream { properties.load(it) }
-        def flutterSdkPath = properties.getProperty("flutter.sdk")
-        assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
-        return flutterSdkPath
+        def localPropsFile = file("local.properties")
+        if (localPropsFile.exists()) {
+            localPropsFile.withInputStream { properties.load(it) }
+        }
+        def sdkPath = properties.getProperty("flutter.sdk")
+        if (sdkPath == null || sdkPath.trim().isEmpty()) {
+            sdkPath = System.getenv("FLUTTER_ROOT")
+        }
+        if ((sdkPath == null || sdkPath.trim().isEmpty()) && System.getenv("PATH") != null) {
+            def sep = System.getProperty("path.separator")
+            def isWin = System.getProperty("os.name").toLowerCase().contains("win")
+            def exeName = isWin ? "flutter.bat" : "flutter"
+            for (dir in System.getenv("PATH").split(sep)) {
+                def candidate = new File(dir, exeName)
+                if (candidate.exists()) {
+                    sdkPath = candidate.parentFile.parentFile.absolutePath
+                    break
+                }
+            }
+        }
+        assert sdkPath != null && !sdkPath.trim().isEmpty(), "flutter.sdk not set in local.properties or environment"
+        return sdkPath.trim()
     }()
 
     includeBuild("/packages/flutter_tools/gradle")
