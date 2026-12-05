@@ -40,11 +40,32 @@ pluginManagement {
     }
 }
 
+def resolveFlutterSdk() {
+    def properties = new Properties()
+    def localPropsFile = file("local.properties")
+    if (localPropsFile.exists()) {
+        localPropsFile.withInputStream { properties.load(it) }
+    }
+    def sdkPath = properties.getProperty("flutter.sdk")
+    if (sdkPath == null || sdkPath.trim().isEmpty()) {
+        sdkPath = System.getenv("FLUTTER_ROOT")
+    }
+    return (sdkPath != null) ? sdkPath.trim() : ""
+}
+
+def sdkDir = resolveFlutterSdk()
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
         mavenCentral()
+        if (sdkDir != "") {
+            maven { url "$sdkDir/bin/cache/artifacts/engine/android-arm64" }
+            maven { url "$sdkDir/bin/cache/artifacts/engine/android-arm" }
+            maven { url "$sdkDir/bin/cache/artifacts/engine/android-x64" }
+            maven { url "$sdkDir/bin/cache/artifacts/engine/android-x86" }
+        }
     }
 }
 
