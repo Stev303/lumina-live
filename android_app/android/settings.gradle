@@ -25,7 +25,7 @@ pluginManagement {
         return sdkPath.trim()
     }()
 
-    includeBuild("/packages/flutter_tools/gradle")
+    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     plugins {
         id "dev.flutter.flutter-plugin-loader" version "1.0.0"
