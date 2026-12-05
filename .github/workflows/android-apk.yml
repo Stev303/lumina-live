@@ -19,16 +19,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android_app/android/**/*.gradle*', 'android_app/android/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.0'
           channel: stable
+          cache: true
 
       - run: |
           flutter pub get
           flutter precache --android
           echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
-          flutter build apk --debug
+          flutter build apk --debug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:

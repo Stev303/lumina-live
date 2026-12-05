@@ -29,6 +29,7 @@ pluginManagement {
 
     repositories {
         google()
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -59,6 +60,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
         if (sdkDir != "") {
             maven { url "$sdkDir/bin/cache/artifacts/engine/android-arm64" }
